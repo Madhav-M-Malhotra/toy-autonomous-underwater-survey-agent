@@ -2,6 +2,7 @@ import customtkinter as ctk
 from tkinter import filedialog
 from environment import SeaBed, Block
 from agent_program import ausa_reflex, ausa_plan
+from heuristic import euclidean, manhattan, set_currents, current_optimist, build_reef_awareness, reef_aware
 
 main_win = ctk.CTk()
 main_win.geometry("1200x700")
@@ -78,6 +79,37 @@ CURRENTS
                 map[i].append(Block(map_frame, map_data[2][i][j], map_data[3][i][j]))
         
         sea_bed = SeaBed(map_frame, map, map_data[4], ausa_reflex, ausa_plan)
+
+        completion_notification = ctk.CTkLabel(main_win, text="Survey Completed!", font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"), text_color="green")
+
+        heuristic_choice = ctk.CTkOptionMenu(main_win, values=["Manhattan", "Euclidean", "Current Optimist", "Reef Aware"], width=200, height=40, fg_color="white", text_color="black", button_color="white", font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"))
+        heuristic_choice.place(relx=0.2, rely=0.935, anchor="center")
+
+        def exe_run():
+            run_btn.configure(state="disabled")
+            heuristic_choice.configure(state="disabled")
+            completion_notification.place_forget()
+
+            selected_heuristic = heuristic_choice.get()
+            match selected_heuristic:
+                case "Manhattan":
+                    sea_bed.run(manhattan)
+                case "Euclidean":
+                    sea_bed.run(euclidean)
+                case "Current Optimist": 
+                    set_currents(map_data[3])
+                    sea_bed.run(current_optimist)
+                case "Reef Aware":
+                    build_reef_awareness(map_data[2])
+                    sea_bed.run(reef_aware)
+
+            completion_notification.place(relx=0.8, rely=0.935, anchor="center")
+            heuristic_choice.configure(state="normal")
+            run_btn.configure(state="normal")
+            return
+
+        run_btn = ctk.CTkButton(main_win, text="Run", width=280, height=40, corner_radius=10, font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"), command=exe_run)
+        run_btn.place(relx=0.5, rely=0.935, anchor="center")
 
     map_file.close()
 
